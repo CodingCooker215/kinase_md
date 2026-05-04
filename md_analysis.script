@@ -1,0 +1,43 @@
+#!/bin/bash
+
+#SBATCH -J MD_analysis
+#SBATCH -p gpu
+#SBATCH --gres=gpu:1
+#SBATCH --mem=64G
+#SBATCH --time=48:00:00
+#SBATCH -o /users/jhwang85/output_scripts/MD_Analysis-%j.out
+#SBATCH -e /users/jhwang85/output_scripts/MD_Analysis-%j.err
+
+######################################
+# Environment setup
+######################################
+
+echo "Loading environment..."
+
+# Load CUDA / GPU stack (adjust to your cluster)
+module load cuda
+module load gcc
+
+# Activate your Python environment
+#source /users/jhwang85/projectenv/bin/activate
+
+source /users/jhwang85/FastConformation/fast_conf/fast_conf-conda/bin/activate
+
+# Verify python path
+which python
+python --version
+
+
+# GPU sanity check
+echo "CUDA_VISIBLE_DEVICES = $CUDA_VISIBLE_DEVICES"
+nvidia-smi
+
+######################################
+# Run simulation
+######################################
+
+echo "Starting OpenMM simulation (no Apptainer)..."
+
+python /users/jhwang85/MD_analysis.py
+
+echo "Job finished."
